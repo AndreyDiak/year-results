@@ -14,9 +14,11 @@
   .slide.is-active .month-story {
     animation: story-arrive 700ms cubic-bezier(.2,.7,.25,1) 90ms both;
   }
-  .slide.is-active .march-letter {
-    animation: print-arrive 850ms cubic-bezier(.16,.8,.25,1) var(--arrival-delay,180ms) both;
+  .slide.is-active .march-letter,
+  .slide.is-active .spring-note {
+    animation: print-arrive 850ms cubic-bezier(.16,.8,.25,1) var(--arrival-delay,180ms) backwards;
   }
+  .spring-note { --arrival-delay:420ms; --arrival-turn:2deg; }
   .slide.is-active .gallery-photo {
     animation:
       print-arrive 850ms cubic-bezier(.16,.8,.25,1) var(--arrival-delay,180ms) backwards,
