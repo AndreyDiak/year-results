@@ -1,5 +1,13 @@
 ﻿/* Individual transform properties preserve each print's existing collage tilt. */
 @media (prefers-reduced-motion: no-preference) {
+  .slide.is-active .photo-stage {
+    transform-origin: 50% 50%;
+    animation: photo-group-float 10s ease-in-out 800ms infinite;
+  }
+  .cover-portraits {
+    transform-origin: 50% 50%;
+    animation: photo-group-float 10.5s ease-in-out 500ms infinite;
+  }
   .slide.is-active .chapter-name {
     animation: chapter-arrive 650ms cubic-bezier(.2,.7,.25,1) both;
   }
@@ -11,15 +19,17 @@
   }
   .slide.is-active .gallery-photo {
     animation:
-      print-arrive 850ms cubic-bezier(.16,.8,.25,1) var(--arrival-delay,180ms) both,
-      photo-sway 7s ease-in-out calc(var(--arrival-delay,180ms) + 1500ms + var(--sway-offset,0ms)) infinite;
+      print-arrive 850ms cubic-bezier(.16,.8,.25,1) var(--arrival-delay,180ms) backwards,
+      var(--sway-name, photo-sway) var(--sway-duration, 5.4s) ease-in-out calc(var(--arrival-delay,180ms) + 550ms + var(--sway-offset,0ms)) infinite;
+    transition: scale 560ms cubic-bezier(.45,0,.25,1);
   }
-  .gallery-0 { --arrival-delay:180ms; --arrival-x:-12px; --arrival-turn:-2deg; --sway-offset:0ms; }
-  .gallery-1 { --arrival-delay:280ms; --arrival-x:12px; --arrival-turn:2deg; --sway-offset:900ms; }
-  .gallery-2 { --arrival-delay:380ms; --arrival-x:-8px; --arrival-turn:-1.5deg; --sway-offset:1700ms; }
-  .gallery-3 { --arrival-delay:460ms; --arrival-x:10px; --arrival-turn:1.5deg; --sway-offset:2500ms; }
-  .gallery-4 { --arrival-delay:540ms; --arrival-x:-10px; --arrival-turn:-2deg; --sway-offset:3300ms; }
-  .gallery-5 { --arrival-delay:620ms; --arrival-x:8px; --arrival-turn:2deg; --sway-offset:4100ms; }
+  .slide.is-active .gallery-photo.is-flipping { scale: -1 1; }
+  .gallery-0 { --arrival-delay:180ms; --arrival-x:-12px; --arrival-turn:-2deg; --sway-offset:0ms; --sway-name:photo-sway; --sway-duration:5.4s; }
+  .gallery-1 { --arrival-delay:280ms; --arrival-x:12px; --arrival-turn:2deg; --sway-offset:250ms; --sway-name:photo-sway-alt; --sway-duration:6s; }
+  .gallery-2 { --arrival-delay:380ms; --arrival-x:-8px; --arrival-turn:-1.5deg; --sway-offset:500ms; --sway-name:photo-sway-lean; --sway-duration:5.6s; }
+  .gallery-3 { --arrival-delay:460ms; --arrival-x:10px; --arrival-turn:1.5deg; --sway-offset:750ms; --sway-name:photo-sway-wobble; --sway-duration:6.4s; }
+  .gallery-4 { --arrival-delay:540ms; --arrival-x:-10px; --arrival-turn:-2deg; --sway-offset:1000ms; --sway-name:photo-sway-lean; --sway-duration:6.2s; }
+  .gallery-5 { --arrival-delay:620ms; --arrival-x:8px; --arrival-turn:2deg; --sway-offset:1250ms; --sway-name:photo-sway-wobble; --sway-duration:5.8s; }
   .slide.is-active > blockquote {
     animation: story-arrive 750ms cubic-bezier(.2,.7,.25,1) 430ms both;
   }
@@ -27,14 +37,14 @@
   .cover .portrait-andrey {
     --arrival-x:-20px; --arrival-turn:-3deg; --sway-offset:0ms;
     animation:
-      print-arrive 1000ms cubic-bezier(.16,.8,.25,1) 160ms both,
-      photo-sway 7.4s ease-in-out 1900ms infinite;
+      print-arrive 1000ms cubic-bezier(.16,.8,.25,1) 160ms backwards,
+      photo-sway 5.8s ease-in-out 1350ms infinite;
   }
   .cover .portrait-varya {
     --arrival-x:20px; --arrival-turn:3deg; --sway-offset:1100ms;
     animation:
-      print-arrive 1000ms cubic-bezier(.16,.8,.25,1) 310ms both,
-      photo-sway 7.4s ease-in-out 3000ms infinite;
+      print-arrive 1000ms cubic-bezier(.16,.8,.25,1) 310ms backwards,
+      photo-sway-alt 6.2s ease-in-out 1900ms infinite;
   }
   .cover .start { animation: button-arrive 650ms ease-out 450ms both; }
   .answers-content > * { animation: story-arrive 700ms ease-out both; }
@@ -54,13 +64,41 @@
   from { opacity:0; translate:var(--arrival-x,0px) 25px; scale:.95; rotate:var(--arrival-turn,-2deg); }
   to { opacity:1; translate:0 0; scale:1; rotate:0deg; }
 }
+@keyframes photo-group-float {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.028; }
+}
 @keyframes photo-sway {
-  0%, 74%, 100% { rotate: 0deg; translate: 0 0; }
-  78% { rotate: -2.8deg; translate: 0 -2px; }
-  82% { rotate: 2.4deg; translate: 0 -1px; }
-  86% { rotate: -1.5deg; translate: 0 0; }
-  90% { rotate: 0.8deg; translate: 0 0; }
-  94% { rotate: -0.3deg; translate: 0 0; }
+  0%, 4%, 40%, 92%, 100% { rotate: 0deg; translate: 0 0; }
+  10% { rotate: -2.8deg; translate: 0 -2px; }
+  16% { rotate: 2.4deg; translate: 0 -1px; }
+  22% { rotate: -1.5deg; translate: 0 0; }
+  28% { rotate: 0.8deg; translate: 0 0; }
+  34% { rotate: -0.3deg; translate: 0 0; }
+}
+@keyframes photo-sway-alt {
+  0%, 4%, 40%, 92%, 100% { rotate: 0deg; translate: 0 0; }
+  10% { rotate: 2.2deg; translate: 0 2px; }
+  16% { rotate: -1.9deg; translate: 0 1px; }
+  22% { rotate: 1.1deg; translate: 0 0; }
+  28% { rotate: -0.7deg; translate: 0 0; }
+  34% { rotate: 0.3deg; translate: 0 0; }
+}
+@keyframes photo-sway-lean {
+  0%, 4%, 40%, 92%, 100% { rotate: 0deg; translate: 0 0; }
+  9% { rotate: -1.7deg; translate: -2px 0; }
+  17% { rotate: 2.8deg; translate: 1px -1px; }
+  25% { rotate: -1.2deg; translate: 0 -1px; }
+  33% { rotate: 0.5deg; translate: 0 0; }
+}
+@keyframes photo-sway-wobble {
+  0%, 4%, 40%, 92%, 100% { rotate: 0deg; translate: 0 0; }
+  8% { rotate: 1.6deg; translate: 0 -2px; }
+  13% { rotate: -2.2deg; translate: 0 -1px; }
+  18% { rotate: 1.9deg; translate: 0 0; }
+  23% { rotate: -1.1deg; translate: 0 0; }
+  29% { rotate: 0.7deg; translate: 0 0; }
+  35% { rotate: -0.2deg; translate: 0 0; }
 }
 @keyframes button-arrive {
   from { opacity:0; }
