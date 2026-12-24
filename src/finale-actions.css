@@ -1,0 +1,9 @@
+﻿.final-actions{flex-direction:column;align-items:center;gap:16px}
+.final-actions button{flex:none;width:min(360px,100%);height:76px;padding:12px 20px;border-radius:20px;font:800 28px/1.1 'Manrope',Arial,sans-serif;letter-spacing:-.6px;white-space:normal;transition:background .16s,box-shadow .16s,translate .16s}
+.final-actions .replay-button{background:linear-gradient(165deg,#46533c,#2c4035 65%,#293a30);border:1px solid #cdbd9273;color:#f1e8d5;box-shadow:0 4px 0 #152c22,0 5px 0 #b8a47a55,0 13px 25px #0004,inset 0 1px 0 #fff2;gap:12px}
+.final-actions .replay-button svg{width:24px;height:24px;flex-shrink:0}
+.final-actions .answers-button{border:1px solid #f1e8d570;background:linear-gradient(165deg,#eddfba,#d8c38f);box-shadow:0 4px 0 #a28d63,0 13px 25px #0004,inset 0 1px 0 #fff4}
+.final-actions button:hover{translate:0 -1px}.final-actions button:active{translate:0 3px}
+@media(min-width:761px){.story-finale .month-foot{left:auto;right:5%;width:42%;height:168px}.story-finale .photo-stage{height:36%}}
+@media(max-width:760px){.story-finale .month-foot{left:28px;right:28px;height:168px}.story-finale .photo-stage{height:24%}.story-finale>blockquote{top:66%;font-size:24px;line-height:1.1}}
+@media(max-width:760px) and (max-height:740px){.final-actions{gap:12px}.final-actions button{height:68px;font-size:25px;padding:10px 16px}.story-finale .month-foot{height:148px}.story-finale .photo-stage{top:27%;height:21%}.story-finale>blockquote{top:56%;font-size:17px;line-height:1.1}.story-finale cite{font-size:9px;margin-top:7px}}

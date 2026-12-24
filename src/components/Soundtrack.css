@@ -1,0 +1,10 @@
+/* One persistent player follows the visible month. */
+.sound-toggle{position:fixed;right:17px;top:31px;z-index:45;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#233b30e8;color:#e5d3aa;border:1px solid #d5c29359;box-shadow:0 4px 12px #0003;cursor:pointer}
+.sound-toggle:hover{background:#3a5140}.sound-toggle:focus-visible,.sound-skip:focus-visible{outline:2px solid #e5d3aa;outline-offset:4px}
+.sound-backdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:#0d1712c9;backdrop-filter:blur(10px)}
+.sound-prompt{width:min(100%,380px);padding:36px 26px 26px;background:linear-gradient(145deg,#344438,#1b2b23);border:1px solid #d5c29345;border-radius:26px;text-align:center;box-shadow:0 24px 70px #0007;color:#e5d3aa}
+.sound-prompt-icon{margin:0 auto 22px}.sound-prompt h2{font:500 32px/1.1 Georgia,serif;margin:0 0 16px}.sound-prompt p{font:16px/1.5 Georgia,serif;color:#b9b8b4;margin:0 0 26px}
+.sound-prompt .sound-enable{width:100%;height:54px;border-radius:15px;background:#e5d3aa;color:#202124;font:800 16px 'Manrope',sans-serif;box-shadow:0 4px 0 #a28d63}
+.sound-skip{border:0;background:transparent;color:#b9b8b4;cursor:pointer;padding:18px 4px 0;font:13px/1.4 Arial,sans-serif}
+.sound-error{position:fixed;z-index:46;top:78px;right:17px;max-width:230px;padding:12px;border-radius:12px;background:#20372fee;color:#e5d3aa;font:12px/1.4 Arial,sans-serif}
+@media(max-width:360px){.sound-toggle{top:22px;right:10px;width:34px;height:34px}}
