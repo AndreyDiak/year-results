@@ -70,7 +70,10 @@ export function QuizAnswers({ answers }: { answers: (number | undefined)[] }) {
         <p>Твой ответ: <strong>{answer === undefined ? '—' : q.options[answer]}</strong></p>
         {!correct && <p>Правильный: <strong>{q.options[q.correct]}</strong></p>}
         {q.breakdown && <div className="quiz-message-counts" aria-label="Количество сообщений">{q.breakdown.map(person => <div key={person.label}><span>{person.label}</span><strong>{person.value}</strong><span>сообщения</span></div>)}</div>}
-        {q.explanation && <p className="quiz-result-note">{q.explanation}</p>}
+        {q.messageMeta ? <figure className="quiz-chat-message">
+          <figcaption><span className="quiz-chat-author">{q.messageMeta.author}</span><time dateTime={q.messageMeta.dateTime}>{q.messageMeta.timestamp}</time></figcaption>
+          <blockquote>{q.explanation}</blockquote>
+        </figure> : q.explanation && <p className="quiz-result-note">{q.explanation}</p>}
       </li>;
     })}</ol>
   </div>;
