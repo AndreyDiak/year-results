@@ -7,3 +7,23 @@
 @media(min-width:761px){.story-finale .month-foot{left:auto;right:5%;width:42%;height:168px}.story-finale .photo-stage{height:36%}}
 @media(max-width:760px){.story-finale .month-foot{left:28px;right:28px;height:168px}.story-finale .photo-stage{height:24%}.story-finale>blockquote{top:66%;font-size:24px;line-height:1.1}}
 @media(max-width:760px) and (max-height:740px){.final-actions{gap:12px}.final-actions button{height:68px;font-size:25px;padding:10px 16px}.story-finale .month-foot{height:148px}.story-finale .photo-stage{top:27%;height:21%}.story-finale>blockquote{top:56%;font-size:17px;line-height:1.1}.story-finale cite{font-size:9px;margin-top:7px}}
+/* December mobile: a flexible column lets the collage grow into the free space and keeps the quote above the buttons. */
+@media(max-width:760px){
+  .slide.story-finale{display:flex;flex-direction:column;padding:48px 24px max(18px,env(safe-area-inset-bottom))}
+  .story-finale .month-heading{position:static;margin:0 2px}
+  .story-finale .month-story{position:static;width:auto;margin-top:20px}
+  .story-finale .photo-stage{position:relative;inset:auto;width:auto;height:auto;flex:1 1 0;min-height:0;margin:14px 0 22px}
+  .story-finale .primary-photo{width:56%;height:68%}
+  .story-finale .gallery-1{width:44%;height:55%}
+  .story-finale .gallery-2{top:63%;left:-1%;width:50%;height:37%}
+  .story-finale .gallery-3{top:52%;right:-2%;width:50%;height:39%}
+  .story-finale .gallery-4{top:64%;left:32%;width:40%;height:36%}
+  .story-finale>blockquote{position:static;inset:auto;width:auto;margin:0 0 14px;font-size:clamp(19px,5.6vw,24px);line-height:1.1}
+  .story-finale .month-foot{position:static;inset:auto;width:100%;height:auto;margin-top:auto;padding:0}
+}
+@media(max-width:760px) and (max-height:740px){
+  .slide.story-finale{padding-top:38px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  .story-finale .month-story{margin-top:12px}
+  .story-finale .photo-stage{margin:8px 0 16px}
+  .story-finale>blockquote{margin-bottom:10px;font-size:19px}
+}
