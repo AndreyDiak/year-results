@@ -1,20 +1,55 @@
-﻿export type QuizQuestion = {
+﻿type QuizQuestionBase = {
   id: string;
   title: string;
   accent: string;
   options: string[];
-  correct: number;
   explanation: string;
   messageMeta?: { author: string; dateTime: string; timestamp: string };
   breakdown?: { label: string; value: string }[];
   hint?: string;
 };
 
+export type ChoiceQuestion = QuizQuestionBase & { kind?: 'choice'; correct: number };
+export type OrderQuestion = QuizQuestionBase & { kind: 'order'; correctOrder: number[] };
+export type QuizQuestion = ChoiceQuestion | OrderQuestion;
+export type QuizAnswer = number | number[];
+
+export function isAnswerCorrect(question: QuizQuestion, answer: QuizAnswer | undefined): boolean {
+  if (answer === undefined) return false;
+  if (question.kind === 'order') {
+    return Array.isArray(answer)
+      && answer.length === question.correctOrder.length
+      && answer.every((choice, index) => choice === question.correctOrder[index]);
+  }
+  return !Array.isArray(answer) && answer === question.correct;
+}
+
+export function formatAnswer(question: QuizQuestion, answer: QuizAnswer | undefined): string {
+  if (answer === undefined) return '—';
+  if (question.kind === 'order') {
+    return Array.isArray(answer) ? answer.map(index => question.options[index] ?? '—').join(' → ') : '—';
+  }
+  return typeof answer === 'number' ? question.options[answer] ?? '—' : '—';
+}
+
 export const questions: QuizQuestion[] = [
   {
     id: 'first-day', accent: 'день', title: 'В какой день мы начали общаться?',
     options: ['13 января', '12 января', '27 декабря', '30 декабря'], correct: 0,
     explanation: '13 — моё любимое число и начало нашего общения. Судьба, не иначе.',
+  },
+  {
+    id: 'altai-moscow-zoo', accent: 'раньше', title: 'Что было раньше: Алтай или Московский зоопарк?',
+    options: ['Алтай', 'Московский зоопарк'], correct: 0,
+    explanation: 'Алтай — это 3 июня, а в Московский зоопарк мы сходили 16 июня, в тот же день, когда ты ездила на собеседование.',
+  },
+  {
+    id: 'how-i-called-you', kind: 'order', accent: 'частых',
+    title: 'Как я называл тебя? Расставь слова от самых частых к самым редким',
+    options: ['радость', 'солнце', 'принцесса', 'красотка'],
+    correctOrder: [1, 3, 2, 0],
+    hint: 'Нажимай на карточки по порядку: сначала самое частое слово, в конце — самое редкое. Выбранную карточку можно убрать.',
+    explanation: 'солнце — 44 раза, красотка — 18 раз, принцесса — 8 раз, радость — 5 раз.',
   },
   {
     id: 'dream-duet', accent: 'сне', title: 'Кем мы были у тебя во сне?',
@@ -47,5 +82,10 @@ export const questions: QuizQuestion[] = [
     id: 'voice-minutes', accent: 'голосовых', title: 'Сколько минут голосовых мы записали за этот год?',
     options: ['214 минут', '486 минут', '694 минуты', '1 028 минут'], correct: 2,
     explanation: '11 часов 34 минуты — почти вся расширенная трилогия «Властелин колец». Только у нас вместо похода в Мордор — «сейчас быстренько расскажу». Ну да, быстренько.',
+  },
+  {
+    id: 'longest-streak', accent: 'подряд', title: 'Сколько дней подряд мы общались?',
+    options: ['60 дней', '86 дней', '108 дней', '131 день'], correct: 2,
+    explanation: 'Самый долгий отрезок — 108 дней: с 8 сентября по 24 декабря, без единого пропущенного дня.',
   },
 ];

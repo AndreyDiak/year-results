@@ -1,7 +1,7 @@
 ﻿import { useEffect, useRef } from 'react';
 import { Check, ArrowRight, Sparkles } from 'lucide-react';
 import { Button } from './ui/button';
-import { questions, type QuizQuestion } from '../quiz';
+import { questions, isAnswerCorrect, formatAnswer, type QuizQuestion, type QuizAnswer } from '../quiz';
 import './Quiz.css';
 
 function QuestionTitle({ question }: { question: QuizQuestion }) {
@@ -20,23 +20,38 @@ export function QuizIntro({ onNext }: { onNext: () => void }) {
 }
 
 export function QuizScreen({ index, selected, onSelect, onNext }: {
-  index: number; selected: number | undefined;
-  onSelect: (choice: number) => void; onNext: () => void;
+  index: number; selected: QuizAnswer | undefined;
+  onSelect: (choice: QuizAnswer | undefined) => void; onNext: () => void;
 }) {
   const question = questions[index];
+  const isOrder = question.kind === 'order';
+  const order = isOrder && Array.isArray(selected) ? selected : [];
+  const isReady = isOrder ? order.length === question.options.length : typeof selected === 'number';
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus(); }, [index]);
+  const chooseOrder = (optionIndex: number) => {
+    if (order.includes(optionIndex)) {
+      const next = order.filter(item => item !== optionIndex);
+      onSelect(next.length ? next : undefined);
+    } else if (order.length < question.options.length) {
+      onSelect([...order, optionIndex]);
+    }
+  };
   return <div className="quiz-screen-content" key={question.id}>
     <div className="quiz-topline"><span>Вопрос {index + 1} из {questions.length}</span><div className="quiz-steps" aria-hidden="true">{questions.map((q, i) => <i key={q.id} className={i <= index ? 'filled' : ''}/>)}</div></div>
     <div className="quiz-question-body">
       <div className="quiz-question-heading"><h1 ref={title} tabIndex={-1} id="quiz-question-title"><QuestionTitle question={question}/></h1>{question.hint && <p>{question.hint}</p>}</div>
-      <div className="quiz-options" role="group" aria-labelledby="quiz-question-title">
-        {question.options.map((option, i) => <button key={option} type="button" data-question={question.id} className={`quiz-option ${selected === i ? 'selected' : ''}`} aria-pressed={selected === i} onClick={() => onSelect(i)}>
-          {selected === i && <Check size={18} className="quiz-option-check" aria-hidden="true"/>}<span>{option}</span>
-        </button>)}
+      <div className="quiz-options" data-count={question.options.length} data-kind={isOrder ? 'order' : undefined} role="group" aria-labelledby="quiz-question-title">
+        {question.options.map((option, i) => {
+          const position = isOrder ? order.indexOf(i) : -1;
+          const isSelected = isOrder ? position >= 0 : selected === i;
+          return <button key={option} type="button" data-question={question.id} className={`quiz-option ${isSelected ? 'selected' : ''}`} aria-pressed={isSelected} aria-label={isOrder && isSelected ? `${option} — ${position + 1}-й по порядку` : option} onClick={() => isOrder ? chooseOrder(i) : onSelect(i)}>
+            {isOrder ? <b className="quiz-option-order" aria-hidden="true">{isSelected ? position + 1 : ''}</b> : isSelected && <Check size={18} className="quiz-option-check" aria-hidden="true"/>}<span>{option}</span>
+          </button>;
+        })}
       </div>
     </div>
-    <Button className="quiz-next" disabled={selected === undefined} onClick={onNext}>Далее<ArrowRight size={22}/></Button>
+    <Button className="quiz-next" disabled={!isReady} onClick={onNext}>Далее<ArrowRight size={22}/></Button>
   </div>;
 }
 
@@ -53,8 +68,8 @@ export function QuizComplete({ onNext }: { onNext: () => void }) {
   </div>;
 }
 
-export function QuizAnswers({ answers }: { answers: (number | undefined)[] }) {
-  const score = questions.filter((q, i) => answers[i] === q.correct).length;
+export function QuizAnswers({ answers, onPoem }: { answers: (QuizAnswer | undefined)[]; onPoem: () => void }) {
+  const score = questions.filter((q, i) => isAnswerCorrect(q, answers[i])).length;
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus(); }, []);
   return <div className="quiz-review-content">
@@ -63,12 +78,13 @@ export function QuizAnswers({ answers }: { answers: (number | undefined)[] }) {
     <p className="quiz-score">{score}<span> / {questions.length}</span></p>
     <p className="quiz-score-caption">{score === questions.length ? 'Помнишь всё. Даже мои приглашения.' : 'Главное — сколько всего у нас было.'}</p>
     <ol className="quiz-results">{questions.map((q, i) => {
-      const answer = answers[i]; const correct = answer === q.correct;
+      const answer = answers[i]; const correct = isAnswerCorrect(q, answer);
+      const correctAnswer = q.kind === 'order' ? q.correctOrder.map(index => q.options[index]).join(' → ') : q.options[q.correct];
       return <li key={q.id} className={correct ? 'answer-correct' : 'answer-missed'}>
         <span className="quiz-result-status">{correct ? 'В точку' : answer === undefined ? 'Без ответа' : 'Почти'}</span>
         <h2><QuestionTitle question={q}/></h2>
-        <p>Твой ответ: <strong>{answer === undefined ? '—' : q.options[answer]}</strong></p>
-        {!correct && <p>Правильный: <strong>{q.options[q.correct]}</strong></p>}
+        <p>Твой ответ: <strong>{formatAnswer(q, answer)}</strong></p>
+        {!correct && <p>Правильный: <strong>{correctAnswer}</strong></p>}
         {q.breakdown && <div className="quiz-message-counts" aria-label="Количество сообщений">{q.breakdown.map(person => <div key={person.label}><span>{person.label}</span><strong>{person.value}</strong><span>сообщения</span></div>)}</div>}
         {q.messageMeta ? <figure className="quiz-chat-message">
           <figcaption><span className="quiz-chat-author">{q.messageMeta.author}</span><time dateTime={q.messageMeta.dateTime}>{q.messageMeta.timestamp}</time></figcaption>
@@ -76,5 +92,6 @@ export function QuizAnswers({ answers }: { answers: (number | undefined)[] }) {
         </figure> : q.explanation && <p className="quiz-result-note">{q.explanation}</p>}
       </li>;
     })}</ol>
+    <Button className="quiz-next quiz-poem-button" onClick={onPoem}>Финальный стих<ArrowRight size={22}/></Button>
   </div>;
 }

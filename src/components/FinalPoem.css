@@ -1,0 +1,15 @@
+.final-poem-page{position:relative;isolation:isolate;min-height:100svh;display:grid;place-items:center;padding:clamp(24px,5vh,56px) 24px;overflow-y:auto}
+.final-poem{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;width:min(100%,780px);padding:0 4px}
+.final-poem-stanza{display:flex;flex-direction:column;align-items:center;margin:0 0 clamp(10px,1.8vh,18px);max-width:100%}
+.final-poem-stanza:last-child{margin-bottom:0}
+.final-poem-line{display:inline-block;max-width:100%;font:500 clamp(19px,min(5.4vw,3.3vh),31px)/1.27 'Cormorant Garamond',Georgia,serif;letter-spacing:.1px;color:#e8dfcb;text-wrap:balance;opacity:1}
+.final-poem-line-last{color:#e5d3aa;font-weight:600}
+@media(prefers-reduced-motion:no-preference){
+  .final-poem-line{opacity:0;animation:poem-line-write 1s linear both;animation-delay:calc(.35s + var(--line) * 1s)}
+  .final-poem-line-last{text-shadow:0 0 22px #e5d3aa33}
+}
+@keyframes poem-line-write{
+  0%{opacity:0;clip-path:inset(0 100% 0 0);translate:0 4px}
+  10%{opacity:1}
+  100%{opacity:1;clip-path:inset(0 0 0 0);translate:0 0}
+}
