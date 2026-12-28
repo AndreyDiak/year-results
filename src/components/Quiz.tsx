@@ -76,7 +76,7 @@ export function QuizAnswers({ answers, onPoem }: { answers: (QuizAnswer | undefi
     <span className="quiz-eyebrow">А ТЕПЕРЬ МОЖНО ПОДСМОТРЕТЬ</span>
     <h1 ref={title} tabIndex={-1}>Как ты справилась?</h1>
     <p className="quiz-score">{score}<span> / {questions.length}</span></p>
-    <p className="quiz-score-caption">{score === questions.length ? 'Помнишь всё. Даже мои приглашения.' : 'Главное — сколько всего у нас было.'}</p>
+    <p className="quiz-score-caption">{score === questions.length ? 'Помнишь всё. Даже наши приглашения.' : 'Главное — сколько всего у нас было.'}</p>
     <ol className="quiz-results">{questions.map((q, i) => {
       const answer = answers[i]; const correct = isAnswerCorrect(q, answer);
       const correctAnswer = q.kind === 'order' ? q.correctOrder.map(index => q.options[index]).join(' → ') : q.options[q.correct];
@@ -84,7 +84,7 @@ export function QuizAnswers({ answers, onPoem }: { answers: (QuizAnswer | undefi
         <span className="quiz-result-status">{correct ? 'В точку' : answer === undefined ? 'Без ответа' : 'Почти'}</span>
         <h2><QuestionTitle question={q}/></h2>
         <p>Твой ответ: <strong>{formatAnswer(q, answer)}</strong></p>
-        {!correct && <p>Правильный: <strong>{correctAnswer}</strong></p>}
+        {!correct && <p>{q.kind === 'order' ? 'Правильный порядок: ' : 'Правильный ответ: '}<strong>{correctAnswer}</strong></p>}
         {q.breakdown && <div className="quiz-message-counts" aria-label="Количество сообщений">{q.breakdown.map(person => <div key={person.label}><span>{person.label}</span><strong>{person.value}</strong><span>сообщения</span></div>)}</div>}
         {q.messageMeta ? <figure className="quiz-chat-message">
           <figcaption><span className="quiz-chat-author">{q.messageMeta.author}</span><time dateTime={q.messageMeta.dateTime}>{q.messageMeta.timestamp}</time></figcaption>
