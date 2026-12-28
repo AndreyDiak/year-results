@@ -1,6 +1,5 @@
 ﻿import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
-import { Button } from './ui/button';
 import './Soundtrack.css';
 import pageTurn from '../../assets/sounds/page-turn.mp3?url';
 
@@ -15,20 +14,11 @@ export function Soundtrack({ src, label, controller }: { src: string; label: str
   const request = useRef(0);
   const confirmedPlayback = useRef(false);
   const [status, setStatus] = useState<Playback>('loading');
-  const [playbackUnlocked, setPlaybackUnlocked] = useState(false);
-  const [promptDismissed, setPromptDismissed] = useState(false);
-  const [promptClosed, setPromptClosed] = useState(false);
-  const prompt = useRef<HTMLDivElement>(null);
-  const previousFocus = useRef<HTMLElement | null>(null);
-  const showPrompt = status === 'blocked' && !playbackUnlocked && !promptDismissed && !promptClosed;
-
   const confirmPlayback = useCallback(() => {
     const player = audio.current;
     if (!player || player.paused || player.muted || player.volume === 0 || player.readyState < 2) return false;
     if (!wanted.current) { player.pause(); return false; }
     confirmedPlayback.current = true;
-    setPlaybackUnlocked(true);
-    setPromptClosed(true);
     setStatus('playing');
     return true;
   }, []);
@@ -38,7 +28,7 @@ export function Soundtrack({ src, label, controller }: { src: string; label: str
     if (!player || !wanted.current || document.hidden) return;
     const id = ++request.current;
     setStatus('loading');
-    // play() tests the browser's real autoplay policy; microphone permission is unrelated.
+    // The browser decides whether audio can start without a user gesture.
     void player.play().then(() => {
       if (id === request.current) {
         confirmPlayback();
@@ -59,8 +49,8 @@ export function Soundtrack({ src, label, controller }: { src: string; label: str
       if (!(event.target instanceof Element)) return;
       const button = event.target.closest('button, [role="button"], input[type="button"], input[type="submit"]');
       if (!button || !button.closest('.app') || button.getAttribute('aria-disabled') === 'true' || button.hasAttribute('disabled')) return;
-      const enabling = button.matches('.sound-enable') || (button.matches('.sound-toggle') && !wanted.current);
-      if ((!wanted.current && !enabling) || button.matches('.sound-skip') || document.hidden) return;
+      const enabling = button.matches('.sound-toggle') && !wanted.current;
+      if ((!wanted.current && !enabling) || document.hidden) return;
       player.pause();
       player.currentTime = 0;
       void player.play().catch(() => { /* An optional effect must never interrupt navigation. */ });
@@ -105,11 +95,18 @@ export function Soundtrack({ src, label, controller }: { src: string; label: str
   }, [play]);
 
   useEffect(() => {
-    if (!showPrompt) return;
-    previousFocus.current = document.activeElement as HTMLElement | null;
-    prompt.current?.querySelector<HTMLButtonElement>('button')?.focus();
-    return () => previousFocus.current?.focus();
-  }, [showPrompt]);
+    if (status !== 'blocked') return;
+    const retry = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('.sound-toggle')) return;
+      play();
+    };
+    document.addEventListener('click', retry, true);
+    document.addEventListener('keydown', retry, true);
+    return () => {
+      document.removeEventListener('click', retry, true);
+      document.removeEventListener('keydown', retry, true);
+    };
+  }, [status, play]);
 
   const disable = () => {
     wanted.current = false;
@@ -117,11 +114,9 @@ export function Soundtrack({ src, label, controller }: { src: string; label: str
     audio.current?.pause();
     pageSound.current?.pause();
     setStatus('off');
-    setPromptDismissed(true);
   };
   const enable = () => {
     wanted.current = true;
-    setPromptClosed(true);
     // This call stays inside the click handler to unlock audio on mobile browsers.
     play();
   };
@@ -139,24 +134,5 @@ export function Soundtrack({ src, label, controller }: { src: string; label: str
       {playing ? <Volume2 size={19}/> : <VolumeX size={19}/>}
     </button>
     {status === 'error' && <p className="sound-error" role="status">Не удалось загрузить музыку. Нажми на значок звука, чтобы повторить.</p>}
-    {showPrompt && <div className="sound-backdrop">
-      <div ref={prompt} className="sound-prompt" role="dialog" aria-modal="true" aria-labelledby="sound-title" aria-describedby="sound-description"
-        onKeyDown={event => {
-          if (event.key === 'Escape') disable();
-          if (event.key === 'Tab') {
-            const buttons = prompt.current?.querySelectorAll<HTMLButtonElement>('button');
-            if (!buttons?.length) return;
-            const first = buttons[0], last = buttons[buttons.length - 1];
-            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-          }
-        }}>
-        <Volume2 className="sound-prompt-icon" size={28}/>
-        <h2 id="sound-title">У этого года есть музыка</h2>
-        <p id="sound-description">Включи звук, чтобы услышать наши месяцы.</p>
-        <Button onClick={enable} className="sound-enable">Включить звук</Button>
-        <button type="button" className="sound-skip" onClick={disable}>Продолжить без звука</button>
-      </div>
-    </div>}
   </>;
 }
