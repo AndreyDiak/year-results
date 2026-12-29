@@ -92,6 +92,8 @@ export function QuizAnswers({ answers, onPoem }: { answers: (QuizAnswer | undefi
         </figure> : q.explanation && <p className="quiz-result-note">{q.explanation}</p>}
       </li>;
     })}</ol>
-    <Button className="quiz-next quiz-poem-button" onClick={onPoem}>Финальный стих<ArrowRight size={22}/></Button>
+    <div className="quiz-poem-dock">
+      <Button className="quiz-next quiz-poem-button" onClick={onPoem}>Ещё кое-что<ArrowRight size={22}/></Button>
+    </div>
   </div>;
 }

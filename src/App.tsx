@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, RotateCcw } from 'lucide-react';
+import { ArrowDown, ArrowRight, RotateCcw } from 'lucide-react';
 import { Button } from './components/ui/button';
 import months from './months.json';
 import photos from './photos.json';
@@ -21,6 +21,7 @@ import { introTrack, monthTracks, answersTrack } from './music';
 import { assetUrl } from './lib/assets';
 import { QuizIntro, QuizScreen, QuizComplete, QuizAnswers } from './components/Quiz';
 import { FinalPoem } from './components/FinalPoem';
+import { FlightWish } from './components/FlightWish';
 import { questions, type QuizAnswer } from './quiz';
 const layouts=['pair-right','portrait-left','small-right','portrait-left','portrait-left','collage','collage','pair-left','collage','project','pair-right','pair-left'];
 function HolidayDecor(){return <div className="holiday-decor" aria-hidden="true"><svg className="holiday-lights" viewBox="0 0 1000 90" preserveAspectRatio="none"><path d="M-20 8Q500 80 1020 8" fill="none" stroke="#6e765a" strokeWidth="1.5"/>{Array.from({length:14},(_,i)=>{const x=20+i*74;const y=8+36*(1-Math.pow(x/500-1,2));return <g key={i} transform={`translate(${x} ${y})`}><path d="M0 0v9" stroke="#8f947c" strokeWidth="2"/><ellipse cy="13" rx="3.5" ry="6" fill={i%4===0?'#dca09c':i%4===1?'#e4d5a5':'#e8c98b'} className="light-bulb"/></g>})}</svg><svg className="holiday-bauble" viewBox="0 0 48 110"><path d="M25 0v53" stroke="#bca779" fill="none"/><path d="M19 54h12v8H19z" fill="#bca779"/><circle cx="25" cy="80" r="20" fill="#773a3d"/><path d="M12 69q13-12 25 0M6 80h38M12 92q13 10 25 0" fill="none" stroke="#c69a79" strokeWidth=".8"/><ellipse cx="17" cy="71" rx="3" ry="5" fill="#ffebcc" opacity=".25"/></svg><div className="snowfield">{Array.from({length:28},(_,i)=><i key={i} style={{left:((i*37)%100)+'%',top:'-16px',animationDelay:-((i*1.73)%19)+'s',animationDuration:(9+i%9)+'s',width:(i%3+2)+'px',height:(i%3+2)+'px'}}/>)}</div></div>}
@@ -59,7 +60,7 @@ const nearestSlide = (container: HTMLDivElement) => {
   return clampSlide(nearest);
 };
 export default function App(){
- const [mode,setMode]=useState<'cover'|'quiz-intro'|'quiz'|'quiz-complete'|'story'|'answers'|'poem'>('cover');
+ const [mode,setMode]=useState<'cover'|'quiz-intro'|'quiz'|'quiz-complete'|'story'|'answers'|'poem'|'flight-wish'>('cover');
  const [active,setActive]=useState(0);
  const activeRef=useRef(0);
  const scroll=useRef<HTMLDivElement>(null);
@@ -113,12 +114,13 @@ export default function App(){
  };
  const [questionIndex,setQuestionIndex]=useState(0);
  const [answers,setAnswers]=useState<(QuizAnswer|undefined)[]>([]);
+ const [poemRead,setPoemRead]=useState(false);
  const begin=()=>{activeRef.current=0;setActive(0);setAnswers([]);setQuestionIndex(0);setMode('quiz-intro')};
  const choose=(choice:QuizAnswer|undefined)=>setAnswers(previous=>{const next=[...previous];next[questionIndex]=choice;return next});
  const nextQuestion=()=>{const question=questions[questionIndex];const answer=answers[questionIndex];const ready=question.kind==='order'?Array.isArray(answer)&&answer.length===question.options.length:typeof answer==='number';if(!ready)return;if(questionIndex<questions.length-1)setQuestionIndex(i=>i+1);else setMode('quiz-complete')};
  const showStory=()=>{soundtrack.current?.stop();activeRef.current=0;setActive(0);setMode('story')};
- const showPoem=()=>setMode('poem');
- const reset=()=>{activeRef.current=0;setMode('cover');setActive(0)};
+ const showPoem=()=>{setPoemRead(false);setMode('poem')};
+ const reset=()=>{activeRef.current=0;setMode('cover');setActive(0);setPoemRead(false)};
  return <main className="app">
  {mode!=='poem'&&<Soundtrack controller={soundtrack} src={mode==='answers'?answersTrack:mode==='story'?monthTracks[active]:introTrack} label={mode==='answers'?'Ответы на вопросы':mode==='story'?months[active].month:'Вступление'}/>}
  {mode==='cover'&&<div className="cover"><HolidayDecor/><div className="cover-title"><span>Наш</span><h1>2026<span className="title-dot">.</span></h1></div><div className="cover-portraits" aria-label="Наши фотографии"><figure className="cover-portrait portrait-andrey"><span className="photo-tape" aria-hidden="true"/><img src={assetUrl('/photos/june.webp')} alt="Андрей у реки в горах"/><span className="portrait-date">лето, 2026</span></figure><figure className="cover-portrait portrait-varya"><span className="photo-tape" aria-hidden="true"/><img src={assetUrl(photos[10].src)} alt="Варя у рояля"/><span className="portrait-date">осень, 2026</span></figure><span className="cover-ampersand" aria-hidden="true">&</span></div><Button onClick={begin} className="start">Начать</Button></div>}
@@ -157,7 +159,9 @@ export default function App(){
 
  {mode==='answers'&&<section className="quiz-review"><HolidayDecor/><QuizAnswers answers={answers} onPoem={showPoem}/></section>}
 
- {mode==='poem'&&<section className="final-poem-page" aria-label="Финальный стих"><HolidayDecor/><FinalPoem/></section>}
+ {mode==='poem'&&<section className="final-poem-page" aria-label="Финальный стих"><HolidayDecor/><div className={`final-poem-finale ${poemRead ? 'is-revisited' : ''}`}><FinalPoem/><Button className="flight-wish-entry" onClick={()=>{setPoemRead(true);setMode('flight-wish')}}>Тебе в дорогу <ArrowRight size={20}/></Button></div></section>}
+
+ {mode==='flight-wish'&&<section className="flight-wish-page"><HolidayDecor/><FlightWish onBack={()=>setMode('poem')}/></section>}
 
  </main>
 }
